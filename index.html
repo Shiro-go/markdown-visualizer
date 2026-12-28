@@ -20,10 +20,11 @@
         </div>
 
         <div class="top-right-actions">
-          <button id="visualizeBtn" class="btn btn-green" type="button">Visualize</button>
+          <button id="visualizeBtn" class="btn btn-green" type="button">Refresh</button>
         </div>
       </div>
 
+      <div id="editorStatus" class="editor-status" aria-live="polite"></div>
       <div class="editor-wrapper">
         <div id="lineNumbers" class="line-numbers" aria-hidden="true">1</div>
         <textarea id="markdownInput" spellcheck="false" placeholder="# Welcome
@@ -44,6 +45,7 @@ console.log('hello');
     <section class="panel preview-panel glass">
       <div class="preview-header">
         <h2>Preview</h2>
+        <button id="printBtn" class="btn btn-blue" type="button">Print / PDF</button>
       </div>
       <div id="preview" class="preview-content">
         <div class="preview-placeholder">

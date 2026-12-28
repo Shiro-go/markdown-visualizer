@@ -23,20 +23,25 @@ function syncScroll() {
   lineNumbers.scrollTop = markdownInput.scrollTop;
 }
 
+function escapeAttribute(text) {
+  return escapeHtml(text).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
 function parseInline(text) {
-  let parsed = escapeHtml(text);
-
-  parsed = parsed.replace(/`([^`]+)`/g, "<code>$1</code>");
-  parsed = parsed.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-  parsed = parsed.replace(/__([^_]+)__/g, "<strong>$1</strong>");
-  parsed = parsed.replace(/\*([^*]+)\*/g, "<em>$1</em>");
-  parsed = parsed.replace(/_([^_]+)_/g, "<em>$1</em>");
-  parsed = parsed.replace(
-    /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
-    '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
-  );
-
-  return parsed;
+  // Process original text once: never run formatting over generated HTML.
+  const pattern = /`([^`]+)`|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+)\*\*|__([^_]+)__|\*([^*]+)\*|_([^_]+)_|~~([^~]+)~~/g;
+  let html = "";
+  let offset = 0;
+  for (const match of text.matchAll(pattern)) {
+    html += escapeHtml(text.slice(offset, match.index));
+    if (match[1] !== undefined) html += "<code>" + escapeHtml(match[1]) + "</code>";
+    else if (match[2] !== undefined) html += '<a href="' + escapeAttribute(match[3]) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(match[2]) + "</a>";
+    else if (match[4] !== undefined || match[5] !== undefined) html += "<strong>" + escapeHtml(match[4] ?? match[5]) + "</strong>";
+    else if (match[6] !== undefined || match[7] !== undefined) html += "<em>" + escapeHtml(match[6] ?? match[7]) + "</em>";
+    else html += "<del>" + escapeHtml(match[8]) + "</del>";
+    offset = match.index + match[0].length;
+  }
+  return html + escapeHtml(text.slice(offset));
 }
 
 function parseMarkdown(markdown) {
@@ -251,8 +256,8 @@ function parseMarkdown(markdown) {
       flushTable();
 
       const match = trimmed.match(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/);
-      const alt = escapeHtml(match[1]);
-      const src = match[2];
+      const alt = escapeAttribute(match[1]);
+      const src = escapeAttribute(match[2]);
       html += `<p><img src="${src}" alt="${alt}"></p>`;
       continue;
     }
@@ -299,7 +304,7 @@ function downloadMarkdownFile() {
   link.click();
   document.body.removeChild(link);
 
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function openMarkdownFile() {
@@ -317,20 +322,54 @@ function handleFileSelection(event) {
   reader.onload = function (e) {
     const content = e.target.result;
     markdownInput.value = content;
-    updateLineNumbers();
-    renderMarkdown();
+    updateEditor();
   };
 
   reader.readAsText(file);
   fileInput.value = "";
 }
 
-markdownInput.addEventListener("input", updateLineNumbers);
+const storageKey = "shiro.markdown.draft.v1";
+const status = document.getElementById("editorStatus");
+let previewTimer;
+
+function updateEditor() {
+  updateLineNumbers();
+  const content = markdownInput.value;
+  const words = content.trim() ? content.trim().split(/\s+/).length : 0;
+  let saved = true;
+  try {
+    localStorage.setItem(storageKey, content);
+  } catch {
+    saved = false;
+  }
+  status.textContent = words + " words · " + content.length + " chars · " + (saved ? "Saved locally" : "Storage unavailable");
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(renderMarkdown, 120);
+}
+
+try {
+  markdownInput.value = localStorage.getItem(storageKey) ?? "";
+} catch {
+  // The editor remains usable when storage is disabled.
+}
+
+markdownInput.addEventListener("input", updateEditor);
+document.getElementById("printBtn").addEventListener("click", () => {
+  renderMarkdown();
+  window.print();
+});
+document.addEventListener("keydown", event => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+    event.preventDefault();
+    downloadMarkdownFile();
+  }
+});
 markdownInput.addEventListener("scroll", syncScroll);
 visualizeBtn.addEventListener("click", renderMarkdown);
 downloadBtn.addEventListener("click", downloadMarkdownFile);
 openBtn.addEventListener("click", openMarkdownFile);
 fileInput.addEventListener("change", handleFileSelection);
 
-updateLineNumbers();
+updateEditor();
 renderMarkdown();

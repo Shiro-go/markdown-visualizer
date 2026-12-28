@@ -402,3 +402,13 @@ body {
     font-size: 0.9rem;
   }
 }
+
+.editor-status { padding: 8px 18px; font-size: .8rem; color: var(--text-soft); }
+.preview-content { overflow-wrap: anywhere; }
+@media print {
+  body { background: white !important; color: black !important; }
+  .background-glow, .editor-panel, .preview-header { display: none !important; }
+  .app, .preview-panel, .preview-content { display: block; padding: 0; min-height: 0; overflow: visible; background: white !important; border: 0; box-shadow: none; }
+  .preview-content * { color: black !important; text-shadow: none !important; box-shadow: none !important; }
+  .preview-content pre { white-space: pre-wrap; }
+}

@@ -1,108 +1,30 @@
-# 🧊 Neon Markdown Visualizer
+# Neon Markdown Visualizer
 
-A sleek, glassmorphism-inspired Markdown editor and previewer built for the browser.
+A lightweight, dependency-free Markdown editor with a responsive neon glass interface.
 
-Designed with a neon blue aesthetic, this tool provides a clean split interface to write Markdown on one side and instantly visualize the rendered output on the other.
+[Open the live editor](https://shiro-go.github.io/markdown-visualizer/)
 
----
+## Features
 
-## ✨ Features
+- Live preview with debounced rendering and synchronized line numbers.
+- Browser-local draft recovery, word and character counts.
+- Open and download Markdown files; Ctrl/Cmd+S downloads the draft.
+- Print the preview or save it as PDF using your browser.
+- Handwritten Markdown parser: headings, lists, tables, blockquotes, code, emphasis, strikethrough, HTTP(S) links and standalone images.
+- Raw HTML is escaped, including attribute values; inline code remains literal.
 
-* 🖥️ **Split Editor / Preview Layout**
-  Write Markdown on the left, preview the result on the right.
+## Run locally
 
-* 📱 **Responsive Design**
-  Automatically stacks vertically on smaller screens.
+Open `index.html` in a browser, or serve this directory with `python3 -m http.server`.
 
-* 🔢 **Live Line Numbers**
-  IDE-like editing experience with synchronized scrolling.
+The draft is stored in this browser only. Clearing browser data removes it; use Download for a durable copy. External images still load from their original hosts. This is a deliberately limited Markdown subset, not a CommonMark-compliant parser.
 
-* 📂 **Open `.md` Files**
-  Load any local Markdown file directly into the editor.
+## Structure
 
-* 💾 **Download Markdown**
-  Export your work instantly as a `.md` file.
+`index.html` — editor layout; `style.css` — responsive UI and print style; `script.js` — parser, editor and file handling.
 
-* ⚡ **Manual Render Button**
-  Control when your Markdown is rendered with the *Visualize* button.
+## Author
 
-* 🎨 **Neon Glass UI**
-  Modern blue-glass aesthetic with subtle glow effects.
-
----
-
-## 🚀 Live Demo
-
-👉 [https://shiro-go.github.io/markdown-visualizer/](https://shiro-go.github.io/markdown-visualizer/)
-*(update this link if needed)*
-
----
-
-## 🛠️ Tech Stack
-
-* HTML5
-* CSS3 (Glassmorphism + Neon UI)
-* Vanilla JavaScript (no frameworks)
-
----
-
-## 📦 Project Structure
-
-```
-markdown-visualizer/
-├── index.html
-├── style.css
-└── script.js
-```
-
----
-
-## 📌 How It Works
-
-* Write Markdown inside the editor panel
-* Click **Visualize** to render it
-* Use:
-
-  * **Open** → load a `.md` file
-  * **Download** → save your content
-
-The Markdown parser is implemented manually in JavaScript, supporting:
-
-* Headings
-* Lists (ordered & unordered)
-* Code blocks
-* Inline formatting (bold, italic, code)
-* Links & images
-* Blockquotes
-* Tables
-
----
-
-## 🎯 Purpose
-
-This project was built as a lightweight, visually polished tool to:
-
-* Practice front-end fundamentals without frameworks
-* Design modern UI with glassmorphism
-* Implement a custom Markdown parser in JavaScript
-
----
-
-## 📸 Preview
-
-*(You can add screenshots here later)*
-
----
-
-## 📄 License
+[Shiro](https://github.com/Shiro-go) · [Portfolio](https://shiro-go.github.io/Portfolio/)
 
 Free to use and modify.
-
----
-
-## 👤 Author
-
-**Shiro**
-
-* GitHub: [https://github.com/Shiro-go](https://github.com/Shiro-go)
-* Portfolio: [https://shiro-go.github.io/Portfolio/](https://shiro-go.github.io/Portfolio/)
